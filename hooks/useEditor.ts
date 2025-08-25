@@ -1,5 +1,6 @@
 import { HtmlHistory } from "@/types";
 import { useState } from "react";
+import { useLocalStorage } from "react-use";
 
 export const useEditor = (defaultHtml: string) => {
   /**
@@ -11,7 +12,10 @@ export const useEditor = (defaultHtml: string) => {
    * State to manage the history of HTML edits.
    * This will store previous versions of the HTML content along with metadata. (not saved to DB)
    */
-  const [htmlHistory, setHtmlHistory] = useState<HtmlHistory[]>([]);
+  const [htmlHistory, setHtmlHistory] = useLocalStorage<HtmlHistory[]>(
+    "html_history",
+    []
+  );
 
   /**
    * State to manage the prompts used for generating HTML content.
