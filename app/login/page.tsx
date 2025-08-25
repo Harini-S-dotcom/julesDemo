@@ -60,24 +60,30 @@ const Login = () => {
     }
   };
 
-  const validateForm = () => {
-    const newErrors: any = {};
+  // 1️⃣ Modify the validateForm function
+  const validateForm = (): string[] => {
+    const errors: string[] = [];
 
     if (!formData.email) {
-      newErrors.email = "Email is required";
+      errors.push("Email is required.");
     } else if (!validateEmail(formData.email)) {
-      newErrors.email = "Please enter a valid email";
+      errors.push("Please enter a valid email.");
     }
 
     if (!formData.password) {
-      newErrors.password = "Password is required";
+      errors.push("Password is required.");
     } else if (!validatePassword(formData.password)) {
-      newErrors.password =
-        "Password must be 8+ chars with uppercase, lowercase, and number";
+      errors.push(
+        "Password must be 8+ chars with uppercase, lowercase, and a number."
+      );
     }
 
-    setErrors(newErrors);
-    return Object.keys(newErrors).length === 0;
+    // Add validation for username on signup mode
+    if (isSignupMode && !formData.username) {
+      errors.push("Username is required.");
+    }
+
+    return errors;
   };
 
   const [snackbarOpen, setSnackbarOpen] = useState(false);
@@ -103,8 +109,11 @@ const Login = () => {
 
   const handleEmailLogin = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (!validateForm()) {
-      showSnackbar("Please fix the errors in the form", "error");
+
+    const formErrors = validateForm();
+    if (formErrors.length > 0) {
+      // 💡 Display the first error in the snackbar and return
+      showSnackbar(formErrors[0], "error");
       return;
     }
     setIsLoading(true);
@@ -147,15 +156,18 @@ const Login = () => {
     setIsLoading(true);
 
     try {
-      const res = await fetch("https://backend-kumar.simbli.ai/api/v1/register", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          email: formData.email,
-          password: formData.password,
-          username: formData.username,
-        }),
-      });
+      const res = await fetch(
+        "https://backend-kumar.simbli.ai/api/v1/register",
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            email: formData.email,
+            password: formData.password,
+            username: formData.username,
+          }),
+        }
+      );
 
       if (res.status === 200 || res.status === 201) {
         setIsSignupMode(false);
@@ -185,14 +197,62 @@ const Login = () => {
       />
       <div className="container-fluid px-4 px-lg-0 hero overflow-hidden">
         <div className="container top-nv d-flex justify-content-between py-4 px-4 px-lg-0">
-          <Image src={logo.src} className="logo" alt="logo" />
+          <Image
+            src={logo}
+            alt="Logo"
+            width={153}
+            height={40}
+            className="logo"
+          />
           <div className="d-flex gap-3">
-            <Image src={soc1.src} className="nv-icon-soc" alt="social" />
-            <Image src={soc2.src} className="nv-icon-soc" alt="social" />
-            <Image src={soc3.src} className="nv-icon-soc" alt="social" />
-            <Image src={soc4.src} className="nv-icon-soc" alt="social" />
-            <Image src={soc5.src} className="nv-icon-soc" alt="social" />
-            <Image src={soc6.src} className="nv-icon-soc" alt="social" />
+            {/* Youtube */}
+            <a
+              href="https://www.youtube.com/@Simbli-ai"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <Image src={soc1} className="nv-icon-soc" alt="social" />
+            </a>
+            {/* Twitter */}
+            <a
+              href="https://x.com/Simbli_ai"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <Image src={soc2} className="nv-icon-soc" alt="social" />
+            </a>
+            {/* Instagram */}
+            <a
+              href="https://www.instagram.com/simbli.ai/"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <Image src={soc3} className="nv-icon-soc" alt="social" />
+            </a>
+            {/* Facebook */}
+            <a
+              href="https://www.facebook.com/SimbliAi/"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <Image src={soc4} className="nv-icon-soc" alt="social" />
+            </a>
+            {/* LinkedIn */}
+            <a
+              href="https://www.linkedin.com/company/simbliai"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <Image src={soc5} className="nv-icon-soc" alt="social" />
+            </a>
+            {/* Reddit */}
+            <a
+              href="https://www.reddit.com/user/Simbli_ai/"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <Image src={soc6} className="nv-icon-soc" alt="social" />
+            </a>
           </div>
         </div>
         <div className="container d-flex  align-items-center justify-content-center p-0 mt-lg-5 mt-5">
@@ -201,7 +261,7 @@ const Login = () => {
               <div className="col-lg-6 col-12">
                 <div className="jesica-img-card">
                   <div className="jesica-img">
-                    <Image src={kumar.src} alt="jesica" />
+                    <Image src={kumar} alt="jesica" />
                   </div>
                   <div className="jesica-text text-lg-center text-left mt-3">
                     <h1 className="mb-0">Meet KUMAR:</h1>

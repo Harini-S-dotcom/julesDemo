@@ -23,40 +23,40 @@ const ptSans = PT_Sans({
 });
 
 export const metadata: Metadata = {
-  title: "Kumar | UI Designer Agent",
+  title: "Kumar : UI Designer Agent",
   description:
-    "DeepSite is a web development tool that helps you build websites with AI, no code required. Let's deploy your website with DeepSite and enjoy the magic of AI.",
+    "Kumar is an AI-powered platform that simplifies website creation. Design, customize, and launch your site effortlessly—no coding required.",
   openGraph: {
-    title: "Kumar | UI Designer Agent",
+    title: "Kumar : UI Designer Agent",
     description:
-      "DeepSite is a web development tool that helps you build websites with AI, no code required. Let's deploy your website with DeepSite and enjoy the magic of AI.",
-    url: "https://deepsite.hf.co",
-    siteName: "DeepSite",
+      "Kumar is an AI-powered platform that simplifies website creation. Design, customize, and launch your site effortlessly—no coding required.",
+    url: "https://kumar.simbli.ai",
+    siteName: "Kumar",
     images: [
       {
         url: "https://deepsite.hf.co/banner.png",
         width: 1200,
         height: 630,
-        alt: "DeepSite Open Graph Image",
+        alt: "Kumar Open Graph Image",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Kumar | UI Designer Agent",
+    title: "Kumar : UI Designer Agent",
     description:
-      "DeepSite is a web development tool that helps you build websites with AI, no code required. Let's deploy your website with DeepSite and enjoy the magic of AI.",
+      "Kumar is an AI-powered platform that simplifies website creation. Design, customize, and launch your site effortlessly—no coding required.",
     images: ["https://deepsite.hf.co/banner.png"],
   },
   appleWebApp: {
     capable: true,
-    title: "DeepSite",
+    title: "Kumar",
     statusBarStyle: "black-translucent",
   },
   icons: {
-    icon: "/logo.svg",
-    shortcut: "/logo.svg",
-    apple: "/logo.svg",
+    icon: "/logo.png",
+    shortcut: "/logo.png",
+    apple: "/logo.png",
   },
 };
 
@@ -90,6 +90,11 @@ export default async function RootLayout({
   const data = await getMe();
   return (
     <html lang="en">
+      <head>
+        {/* Favicon */}
+        <link rel="icon" type="image/png" href="https://kumar.simbli.ai/logo.png" />
+        <link rel="apple-touch-icon" href="https://kumar.simbli.ai/logo.png" />
+      </head>
       <Script
         defer
         data-domain="deepsite.hf.co"

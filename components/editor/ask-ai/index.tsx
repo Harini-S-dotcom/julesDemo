@@ -1,6 +1,6 @@
 "use client";
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { useState, useRef, useMemo } from "react";
+import { useState, useRef, useMemo, useEffect } from "react";
 import classNames from "classnames";
 import { toast } from "sonner";
 import { useLocalStorage, useUpdateEffect } from "react-use";
@@ -24,6 +24,7 @@ import { SelectedHtmlElement } from "./selected-html-element";
 import { FollowUpTooltip } from "./follow-up-tooltip";
 import { isTheSameHtml } from "@/lib/compare-html-diff";
 import Image from "next/image";
+import Cookies from "js-cookie";
 
 export function AskAI({
   html,
@@ -37,6 +38,8 @@ export function AskAI({
   setIsEditableModeEnabled,
   onNewPrompt,
   onSuccess,
+  availCredits,
+  getCredits,
 }: {
   html: string;
   setHtml: (html: string) => void;
@@ -50,6 +53,8 @@ export function AskAI({
   setIsEditableModeEnabled: React.Dispatch<React.SetStateAction<boolean>>;
   selectedElement?: HTMLElement | null;
   setSelectedElement: React.Dispatch<React.SetStateAction<HTMLElement | null>>;
+  availCredits: number;
+  getCredits: () => Promise<void>;
 }) {
   const refThink = useRef<HTMLDivElement | null>(null);
   const audio = useRef<HTMLAudioElement | null>(null);
@@ -74,6 +79,10 @@ export function AskAI({
   }, [model]);
 
   const callAi = async (redesignMarkdown?: string) => {
+    if (Number(availCredits) < 10) {
+      toast.error("Credits not available. Please recharge.");
+      return;
+    }
     if (isAiWorking) return;
     if (!redesignMarkdown && !prompt.trim()) return;
     setisAiWorking(true);
@@ -114,12 +123,12 @@ export function AskAI({
           const res = await request.json();
           if (!request.ok) {
             if (res.openLogin) {
-              setOpen(true);
+              // setOpen(true);
             } else if (res.openSelectProvider) {
               setOpenProvider(true);
               setProviderError(res.message);
             } else if (res.openProModal) {
-              setOpenProModal(true);
+              // setOpenProModal(true);
             } else {
               toast.error(res.message);
             }
@@ -128,6 +137,7 @@ export function AskAI({
           }
           setHtml(res.html);
           toast.success("AI responded successfully");
+          await deductCredits();
           setPreviousPrompt(prompt);
           setPrompt("");
           setisAiWorking(false);
@@ -166,12 +176,12 @@ export function AskAI({
               const jsonResponse = isJson ? JSON.parse(contentResponse) : null;
               if (jsonResponse && !jsonResponse.ok) {
                 if (jsonResponse.openLogin) {
-                  setOpen(true);
+                  // setOpen(true);
                 } else if (jsonResponse.openSelectProvider) {
                   setOpenProvider(true);
                   setProviderError(jsonResponse.message);
                 } else if (jsonResponse.openProModal) {
-                  setOpenProModal(true);
+                  // setOpenProModal(true);
                 } else {
                   toast.error(jsonResponse.message);
                 }
@@ -180,6 +190,7 @@ export function AskAI({
               }
 
               toast.success("AI responded successfully");
+              await deductCredits();
               setPreviousPrompt(prompt);
               setPrompt("");
               setisAiWorking(false);
@@ -262,6 +273,40 @@ export function AskAI({
       if (error.openLogin) {
         setOpen(true);
       }
+    }
+  };
+
+  const deductCredits = async () => {
+    try {
+      const token = Cookies.get("access-token"); // get token from cookies
+      if (!token) {
+        console.log("You are not logged in.");
+        return;
+      }
+      console.log("tokennnn", token);
+      const res = await fetch(
+        "https://backend-kumar.simbli.ai/api/v1/deduct-credits",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+          // body: JSON.stringify({ amount }),
+        }
+      );
+
+      if (res.ok) {
+        const data = await res.json();
+        console.log(data.message || "Credits deducted successfully!");
+        await getCredits();
+        return data;
+      } else {
+        const errorData = await res.json();
+        console.log(errorData.message || "Failed to deduct credits");
+      }
+    } catch (error) {
+      console.log("An error occurred. Please try again.", error);
     }
   };
 
@@ -384,14 +429,24 @@ export function AskAI({
                 callAi();
               }
             }}
+            // onKeyDown={async (e) => {
+            //   if (e.key === "Enter" && !e.shiftKey) {
+            //     await callAi(); // call AI
+            //     await deductCredits(); // then deduct credits
+            //   }
+            // }}
           />
           <button
             className="me-3"
             disabled={isAiWorking || !prompt.trim()}
             onClick={() => callAi()}
+            // onClick={async () => {
+            //   await deductCredits();
+            //   callAi();
+            // }}
           >
             {/* <ArrowUp className="size-4" /> */}
-            <Image src={arrows.src} alt="arrow" className="arrows-icona" />
+            <Image src={arrows} alt="arrow" className="arrows-icona" />
           </button>
         </div>
         {/* <div className="flex items-center justify-between gap-2 px-4 pb-3">

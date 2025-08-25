@@ -1,5 +1,5 @@
 "use client";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { editor } from "monaco-editor";
 import Editor from "@monaco-editor/react";
@@ -14,7 +14,7 @@ import {
 } from "react-use";
 import classNames from "classnames";
 import { useRouter, useSearchParams } from "next/navigation";
-
+import Cookies from "js-cookie";
 import { Header } from "@/components/editor/header";
 import { Footer } from "@/components/editor/footer";
 import { defaultHTML } from "@/lib/consts";
@@ -25,6 +25,7 @@ import { Project } from "@/types";
 import { isTheSameHtml } from "@/lib/compare-html-diff";
 
 export const AppEditor = ({ project }: { project?: Project | null }) => {
+  const [credits, setCredits] = useState<number>(0);
   const [htmlStorage, , removeHtmlStorage] = useLocalStorage("html_content");
   const [, copyToClipboard] = useCopyToClipboard();
   const { html, setHtml, htmlHistory, setHtmlHistory, setPrompts } = useEditor(
@@ -173,9 +174,48 @@ export const AppEditor = ({ project }: { project?: Project | null }) => {
     console.log("Editor validation markers:", markers);
   };
 
+  const getCredits = async () => {
+    try {
+      const token = Cookies.get("access-token"); // get token from cookies
+      if (!token) {
+        console.log("You are not logged in.");
+        return;
+      }
+      console.log("tokennn~editor", token);
+
+      const res = await fetch("https://backend-kumar.simbli.ai/api/v1/credits", {
+        method: "GET",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+      });
+
+      if (res.ok) {
+        const data = await res.json();
+        console.log("Available Credits:", data.credits);
+        setCredits(data.credits);
+      } else {
+        const errorData = await res.json();
+        console.log(errorData.message || "Failed to fetch credits");
+      }
+    } catch (error) {
+      console.log("An error occurred. Please try again.", error);
+    }
+  };
+
+  useEffect(() => {
+    getCredits();
+  }, []);
+
   return (
     <section className="h-[100dvh] bg-neutral-950 flex flex-col">
-      <Header tab={currentTab} onNewTab={setCurrentTab} html={html} />
+      <Header
+        tab={currentTab}
+        onNewTab={setCurrentTab}
+        html={html}
+        availCredits={credits}
+      />
       <main className="bg-neutral-950 flex-1 max-lg:flex-col flex w-full max-lg:h-[calc(100%-82px)] relative">
         {currentTab === "chat" && (
           <>
@@ -278,6 +318,8 @@ export const AppEditor = ({ project }: { project?: Project | null }) => {
                 setIsEditableModeEnabled={setIsEditableModeEnabled}
                 selectedElement={selectedElement}
                 setSelectedElement={setSelectedElement}
+                availCredits={credits}
+                getCredits={getCredits}
               />
             </div>
             <div

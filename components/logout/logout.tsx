@@ -20,7 +20,7 @@ const Logout = () => {
       showCancelButton: true,
       confirmButtonText: "Ok",
       cancelButtonText: "Cancel",
-      imageUrl: logo?.src,
+      imageUrl: logo.src,
       background: "#1C1D1F",
       customClass: {
         popup: "swal2-popup-custom",
@@ -62,7 +62,7 @@ const Logout = () => {
       }}
       startIcon={
         <Image
-          src={logouticon.src}
+          src={logouticon}
           alt="Logout"
           style={{ width: 15, height: 15 }}
         />

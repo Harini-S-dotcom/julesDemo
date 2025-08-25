@@ -77,7 +77,7 @@ const VerifyPage = () => {
       <div
         className="hero"
         style={{
-          backgroundImage: `url(${back.src})`,
+          backgroundImage: `url(${back})`,
           height: "100vh",
           display: "flex",
           justifyContent: "center",
